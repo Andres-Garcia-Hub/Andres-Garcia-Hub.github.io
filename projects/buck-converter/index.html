@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Closed-Loop DC-DC Buck Converter (LM2596) | Andres Garcia</title>
+  <meta name="description" content="12 V to 5 V, 1 A asynchronous buck converter using the LM2596-ADJ at 150 kHz: schematic, two-layer PCB layout and 3D model in Autodesk Fusion Electronics.">
+  <meta name="author" content="Andres Garcia">
+  <meta name="theme-color" content="#0b111c">
+  <link rel="canonical" href="https://andres-garcia-hub.github.io/projects/buck-converter/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Closed-Loop DC-DC Buck Converter (LM2596-ADJ)">
+  <meta property="og:description" content="12 V to 5 V, 1 A buck converter: schematic, two-layer PCB and populated 3D model in Autodesk Fusion Electronics.">
+  <meta property="og:url" content="https://andres-garcia-hub.github.io/projects/buck-converter/">
+  <meta property="og:image" content="https://andres-garcia-hub.github.io/assets/img/projects/buck-converter/hero.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../../favicon.ico" sizes="any">
+  <link rel="icon" href="../../assets/img/brand/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../assets/img/brand/apple-touch-icon.png">
+  <link rel="preload" href="../../assets/fonts/Inter-400-700.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="../../" aria-label="Andres Garcia, home">
+        <img class="brand-mark" src="../../assets/img/brand/favicon.svg" alt="" width="30" height="30">
+        <span>Andres Garcia<small>ELECTRICAL ENGINEERING</small></span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu"><span></span></button>
+      <nav class="nav" id="site-nav" aria-label="Primary">
+        <a href="../../#projects" aria-current="page">Projects</a>
+        <a href="../../#skills">Skills</a>
+        <a href="../../#about">About</a>
+        <a href="../../#contact">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="project-hero">
+      <div class="container">
+        <div class="breadcrumb"><a href="../../">Home</a><span>/</span><a href="../../#projects">Projects</a><span>/</span>DC-DC Buck Converter</div>
+        <span class="eyebrow">Power Electronics · PCB Design</span>
+        <h1>Closed-Loop DC-DC Buck Converter</h1>
+        <p class="lead">A 12&nbsp;V to 5&nbsp;V, 1&nbsp;A step-down converter built around the TI LM2596-ADJ, designed in Autodesk Fusion Electronics as a schematic,
+          a routed two-layer PCB and a populated 3D board.</p>
+
+        <dl class="facts">
+          <div><dt>Input</dt><dd>12 V DC</dd></div>
+          <div><dt>Output</dt><dd>5 V nominal (5.03 V calc.)</dd></div>
+          <div><dt>Load target</dt><dd>1 A · 5 W</dd></div>
+          <div><dt>Switching</dt><dd>150 kHz PWM</dd></div>
+          <div><dt>Topology</dt><dd>Asynchronous buck</dd></div>
+          <div><dt>PCB</dt><dd>2 layers · 50 × 40 mm</dd></div>
+        </dl>
+
+        <div class="notice" role="note">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/></svg>
+          <p><strong>About this design.</strong> The Fusion Electronics design on this page is an AI-assisted implementation of the converter. Values below are labeled
+          as <em>target</em> (design requirement) or <em>calculated</em> (from the component values and the LM2596 datasheet). No measured bench data is shown on this page.</p>
+        </div>
+
+        <figure class="plate feature reveal">
+          <img src="../../assets/img/projects/buck-converter/hero.webp"
+               srcset="../../assets/img/projects/buck-converter/hero-sm.webp 800w, ../../assets/img/projects/buck-converter/hero.webp 1600w"
+               sizes="(max-width: 1200px) 100vw, 1100px" width="1600" height="1000" fetchpriority="high"
+               alt="Populated 3D model of the buck converter PCB showing the LM2596 regulator, shielded inductor, electrolytic capacitors and input and output connectors">
+        </figure>
+      </div>
+    </section>
+
+    <section style="border-top:0">
+      <div class="container doc">
+        <aside class="doc-toc" aria-label="On this page">
+          <p>On this page</p>
+          <ol>
+            <li><a href="#overview">Overview</a></li>
+            <li><a href="#objectives">Technical objectives</a></li>
+            <li><a href="#schematic">Schematic &amp; components</a></li>
+            <li><a href="#operation">Circuit operation</a></li>
+            <li><a href="#feedback">Voltage feedback</a></li>
+            <li><a href="#filter">Inductor &amp; capacitors</a></li>
+            <li><a href="#pcb">PCB layout</a></li>
+            <li><a href="#considerations">Design considerations</a></li>
+            <li><a href="#specs">Specifications</a></li>
+            <li><a href="#gallery">Image gallery</a></li>
+            <li><a href="#tools">Technologies</a></li>
+            <li><a href="#concepts">Key concepts</a></li>
+            <li><a href="#files">Files</a></li>
+          </ol>
+        </aside>
+
+        <div class="doc-body">
+          <section id="overview">
+            <h2><span class="num">01</span>Overview</h2>
+            <p>
+              Stepping 12&nbsp;V down to 5&nbsp;V is one of the most common jobs in electronics: it is how a 12&nbsp;V supply or battery powers microcontrollers,
+              sensors and USB devices. A linear regulator would turn more than half the input power into heat at 1&nbsp;A. A switching buck converter avoids most
+              of that loss by chopping the input and filtering it back to a smooth DC output.
+            </p>
+            <p>
+              This board uses the LM2596-ADJ, a regulator with the oscillator, PWM controller, error amplifier and power switch built in. Around it, the design
+              follows the datasheet's application circuit: a Schottky catch diode, a 33&nbsp;µH inductor, input and output electrolytic capacitors and a
+              two-resistor feedback divider that sets the output voltage.
+            </p>
+          </section>
+
+          <section id="objectives">
+            <h2><span class="num">02</span>Technical objectives</h2>
+            <ul>
+              <li>Regulate a 12&nbsp;V DC input down to a nominal 5&nbsp;V output at up to 1&nbsp;A (5&nbsp;W).</li>
+              <li>Use closed-loop feedback so the output holds its setpoint as input voltage and load change.</li>
+              <li>Pick the inductor, diode and capacitors from the manufacturer's recommended application circuit.</li>
+              <li>Lay out a compact two-layer board with a tight high-current switching loop, wide power traces and solid ground pours.</li>
+              <li>Keep the circuit simple and readable, appropriate for an undergraduate power electronics project.</li>
+            </ul>
+          </section>
+
+          <section id="schematic">
+            <h2><span class="num">03</span>Schematic &amp; components</h2>
+            <figure class="figure reveal">
+              <div class="plate white auto">
+                <img src="../../assets/img/projects/buck-converter/schematic.svg" width="1000" height="420" loading="lazy"
+                     alt="Schematic: J1 12 V input and C1 470 uF feed U1 LM2596S-ADJ. U1 OUT drives the switch node with D1 SS34 to ground and L1 33 uH to the 5 V rail. C2 220 uF filters the output, R2 3.09 k and R1 1.00 k divide the output back to FB, and J2 is the output connector.">
+              </div>
+              <figcaption><b>Electrical schematic.</b> Redrawn for readability from the Fusion Electronics schematic. The original Fusion export is in the <a href="#gallery">gallery</a>.</figcaption>
+            </figure>
+
+            <div class="table-wrap">
+              <table class="spec-table">
+                <thead><tr><th>Ref</th><th>Part</th><th>Value / rating</th><th>Role</th></tr></thead>
+                <tbody>
+                  <tr><td>U1</td><td>TI LM2596S-ADJ (TO-263-5)</td><td>150 kHz, adjustable</td><td>PWM controller, error amplifier and internal power switch</td></tr>
+                  <tr><td>L1</td><td>Bourns SRR1260-330M</td><td>33 µH, shielded</td><td>Energy storage and output current smoothing</td></tr>
+                  <tr><td>D1</td><td>Vishay SS34 (SMA)</td><td>3 A, 40 V Schottky</td><td>Freewheeling path while the switch is off</td></tr>
+                  <tr><td>C1</td><td>Panasonic EEE-FK1V471AQ</td><td>470 µF, 35 V</td><td>Input bulk capacitor, supplies pulsed input current</td></tr>
+                  <tr><td>C2</td><td>Panasonic EEE-FK1E221P</td><td>220 µF, 25 V</td><td>Output filter capacitor</td></tr>
+                  <tr><td>R2</td><td>Yageo 0603, 1%</td><td>3.09 kΩ</td><td>Upper feedback resistor</td></tr>
+                  <tr><td>R1</td><td>Yageo 0603, 1%</td><td>1.00 kΩ</td><td>Lower feedback resistor</td></tr>
+                  <tr><td>J1, J2</td><td>JST B2P-VH</td><td>2-pin, 3.96 mm pitch</td><td>12 V input and 5 V output connectors</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="dim" style="margin-top:12px;font-size:.9rem">The ON/OFF pin is tied to ground so the regulator is always enabled.</p>
+          </section>
+
+          <section id="operation">
+            <h2><span class="num">04</span>Circuit operation &amp; PWM switching</h2>
+            <p>
+              The LM2596 switches its internal power transistor on and off at a fixed 150&nbsp;kHz, so each switching period is about 6.7&nbsp;µs.
+              The converter works in two alternating states:
+            </p>
+            <ul>
+              <li><strong>Switch on:</strong> the input connects to the switch node (SW). The inductor sees roughly V<sub>IN</sub>&nbsp;−&nbsp;V<sub>OUT</sub> across it, so its current ramps up while it delivers current to the load and stores energy.</li>
+              <li><strong>Switch off:</strong> the inductor keeps its current flowing, which pulls the switch node below ground until the Schottky diode D1 turns on. Current now circulates through D1, L1 and the load, and ramps down as the inductor releases energy.</li>
+            </ul>
+            <p>
+              Because it uses a diode instead of a second transistor for the off-state path, this is an <strong>asynchronous</strong> buck converter. The output voltage is
+              set by the fraction of each period the switch is on, the <strong>duty cycle</strong> D. For an ideal buck converter:
+            </p>
+            <div class="equation">
+              D ≈ V<sub>OUT</sub> / V<sub>IN</sub> = 5.03 V / 12 V ≈ 0.42
+              <span class="note">Calculated, ideal. The switch saturation voltage and diode forward drop push the real duty cycle somewhat higher. Ideal on-time ≈ 0.42 × 6.67 µs ≈ 2.8 µs.</span>
+            </div>
+          </section>
+
+          <section id="feedback">
+            <h2><span class="num">05</span>Voltage feedback &amp; output voltage</h2>
+            <p>
+              The loop is closed through the FB pin. R2 and R1 divide the output voltage down, and the LM2596's internal error amplifier compares that divided voltage
+              against a 1.23&nbsp;V reference. If the output sags under load, FB drops below the reference and the controller increases the duty cycle; if the output
+              rises, it reduces the duty cycle. This keeps the output at its setpoint as the input voltage and load current change.
+            </p>
+            <p>The regulator settles where V<sub>FB</sub> equals V<sub>REF</sub>, which gives the output voltage from the actual resistor values in the design:</p>
+            <div class="equation">
+              V<sub>OUT</sub> = V<sub>REF</sub> × (1 + R2 / R1)<br>
+              V<sub>OUT</sub> = 1.23 V × (1 + 3.09 kΩ / 1.00 kΩ) = 1.23 V × 4.09 ≈ <strong>5.03 V</strong>
+              <span class="note">Calculated from the nominal values. The actual output also depends on the reference tolerance and the 1% resistor tolerances.</span>
+            </div>
+            <p>
+              R1 = 1.00&nbsp;kΩ sits inside the 1&nbsp;kΩ to 5&nbsp;kΩ range the datasheet recommends for the lower resistor. The divider draws about
+              1.23&nbsp;V / 1.00&nbsp;kΩ ≈ 1.2&nbsp;mA, which is small next to the 1&nbsp;A load but large enough that the FB pin's input current doesn't shift the setpoint.
+            </p>
+          </section>
+
+          <section id="filter">
+            <h2><span class="num">06</span>Inductor &amp; capacitor operation</h2>
+            <h3>Inductor (L1, 33 µH)</h3>
+            <p>
+              The inductor turns the pulsed switch-node voltage into a continuous current. Its value sets the ripple current, the difference between the peak and
+              valley of the triangular inductor current:
+            </p>
+            <div class="equation">
+              ΔI<sub>L</sub> = (V<sub>IN</sub> − V<sub>OUT</sub>) × D / (L × f<sub>SW</sub>)
+              = (12 − 5.03) × 0.42 / (33 µH × 150 kHz) ≈ <strong>0.59 A peak-to-peak</strong>
+              <span class="note">Calculated, ideal. Peak inductor current at 1 A ≈ 1 A + 0.59 A / 2 ≈ 1.3 A.</span>
+            </div>
+            <p>
+              Since half the ripple (≈0.3&nbsp;A) is less than the 1&nbsp;A load, the inductor current never reaches zero at full load. The converter runs in
+              <strong>continuous conduction mode (CCM)</strong>, where the simple duty-cycle relationship above holds. Below roughly 0.3&nbsp;A of load it would enter
+              discontinuous mode. The peak current also has to stay below the inductor's saturation rating, which is why a part rated well above 1&nbsp;A was chosen.
+            </p>
+
+            <h3>Output capacitor (C2, 220 µF)</h3>
+            <p>
+              C2 absorbs the inductor's ripple current so the load sees a nearly flat 5&nbsp;V. Output voltage ripple has two parts: the capacitive part from charging
+              and discharging, and the part from the capacitor's equivalent series resistance (ESR). For an electrolytic capacitor, the ESR part usually dominates.
+            </p>
+            <div class="equation">
+              ΔV<sub>C</sub> ≈ ΔI<sub>L</sub> / (8 × f<sub>SW</sub> × C) = 0.59 A / (8 × 150 kHz × 220 µF) ≈ 2.2 mV
+              <span class="note">Calculated, capacitive part only. Total ripple adds ΔI<sub>L</sub> × ESR, which is why a low-ESR series was chosen.</span>
+            </div>
+
+            <h3>Input capacitor (C1, 470 µF)</h3>
+            <p>
+              The input current of a buck converter is pulsed: it flows only while the switch is on. C1 supplies those pulses locally so they don't travel back
+              through the input wiring. Its RMS ripple current is about I<sub>OUT</sub>&nbsp;×&nbsp;√(D(1−D)) ≈ 0.49&nbsp;A at 1&nbsp;A (calculated),
+              and the 35&nbsp;V rating leaves wide margin over the 12&nbsp;V input.
+            </p>
+
+            <h3>Schottky diode (D1, SS34)</h3>
+            <p>
+              D1 carries the inductor current during the off-time, about I<sub>OUT</sub>&nbsp;×&nbsp;(1−D) ≈ 0.58&nbsp;A on average (calculated). A Schottky diode is used
+              because its low forward voltage reduces conduction loss and it has essentially no reverse-recovery charge, which matters at 150&nbsp;kHz.
+              Its 40&nbsp;V and 3&nbsp;A ratings give margin over the 12&nbsp;V input and 1.3&nbsp;A peak current.
+            </p>
+          </section>
+
+          <section id="pcb">
+            <h2><span class="num">07</span>PCB layout &amp; component placement</h2>
+            <figure class="figure reveal">
+              <div class="plate dark auto">
+                <img src="../../assets/img/projects/buck-converter/layout-top-copper.webp" width="1600" height="1280" loading="lazy"
+                     srcset="../../assets/img/projects/buck-converter/layout-top-copper-sm.webp 800w, ../../assets/img/projects/buck-converter/layout-top-copper.webp 1600w" sizes="(max-width: 980px) 100vw, 820px"
+                     alt="Top copper layer of the PCB showing wide +12V, SW and +5V traces, the regulator, diode, inductor and capacitors, with ground pour filling the rest of the board">
+              </div>
+              <figcaption><b>Top copper and silkscreen.</b> Power flows left to right, from the 12&nbsp;V input to the 5&nbsp;V output, with ground pour filling the rest of the layer.</figcaption>
+            </figure>
+            <ul>
+              <li><strong>Signal flow.</strong> Input connector and C1 on the left, the regulator and diode in the middle, L1 and C2 toward the output connector on the right.</li>
+              <li><strong>Tight switching loop.</strong> The loop that carries fast current edges runs from C1 through U1 and D1 and back through ground. C1, U1 and D1 sit close together to keep that loop area small, which limits radiated noise and ringing.</li>
+              <li><strong>Trace widths.</strong> The +12&nbsp;V, SW and +5&nbsp;V paths are 1.0 to 1.5&nbsp;mm wide. The feedback trace is narrow (0.3 to 0.5&nbsp;mm) because it carries almost no current.</li>
+              <li><strong>Quiet feedback.</strong> The R1/R2 divider sits between the regulator and the output, and its sense trace runs separately from the switch-node copper so switching noise doesn't couple into the control loop.</li>
+              <li><strong>Ground and thermal.</strong> Both layers carry a ground pour stitched together with vias, including vias around the regulator's ground tab so the copper also works as a heat spreader.</li>
+              <li><strong>Mechanical.</strong> Four M3 mounting holes in the corners, plus silkscreen designators, polarity marks, and "12V IN" and "5V OUT 1A" labels.</li>
+            </ul>
+            <div class="two-up">
+              <figure class="figure reveal" style="margin:0">
+                <div class="plate dark auto"><img src="../../assets/img/projects/buck-converter/layout-bottom-copper-sm.webp" width="800" height="640" loading="lazy" alt="Bottom copper layer: solid ground pour with stitching vias"></div>
+                <figcaption><b>Bottom copper.</b> Solid ground plane with stitching vias.</figcaption>
+              </figure>
+              <figure class="figure reveal" style="margin:0">
+                <div class="plate dark auto"><img src="../../assets/img/projects/buck-converter/layout-silkscreen-sm.webp" width="800" height="640" loading="lazy" alt="Top silkscreen layer showing component outlines, designators and input and output labels"></div>
+                <figcaption><b>Silkscreen.</b> Outlines, designators and I/O markings.</figcaption>
+              </figure>
+            </div>
+            <p style="margin-top:24px">
+              <strong>Design status:</strong> Fusion reports no unrouted connections. The board's design rule check currently lists three silkscreen-to-solder-mask
+              clearance flags and one copper overlap flag near L1 and C2, which would be reviewed and cleared before ordering boards.
+            </p>
+          </section>
+
+          <section id="considerations">
+            <h2><span class="num">08</span>Power electronics design considerations</h2>
+            <div class="concepts">
+              <div class="concept"><h3>Efficiency vs. linear</h3><p>A linear regulator would dissipate about (12 − 5) V × 1 A = 7 W. Switching avoids most of that, with losses in the switch, diode, inductor and capacitors instead.</p></div>
+              <div class="concept"><h3>Component ratings</h3><p>Voltage and current ratings chosen with margin: 35 V and 25 V capacitors, a 40 V / 3 A diode and an inductor rated well above the 1.3 A peak.</p></div>
+              <div class="concept"><h3>EMI and loop area</h3><p>Fast current edges in the input loop radiate noise. Keeping C1, U1 and D1 close shrinks that loop.</p></div>
+              <div class="concept"><h3>Thermal path</h3><p>The TO-263 tab is soldered to a ground pour stitched to the bottom layer, spreading heat across the board.</p></div>
+              <div class="concept"><h3>Conduction mode</h3><p>The 33 µH inductor keeps the converter in CCM at full load, so ripple stays predictable.</p></div>
+              <div class="concept"><h3>Regulation</h3><p>The feedback loop corrects for input and load changes. The output's accuracy is set by the reference and resistor tolerances.</p></div>
+            </div>
+          </section>
+
+          <section id="specs">
+            <h2><span class="num">09</span>Specifications: target vs. calculated vs. measured</h2>
+            <div class="table-wrap">
+              <table class="spec-table">
+                <thead><tr><th>Parameter</th><th>Value</th><th>Source</th></tr></thead>
+                <tbody>
+                  <tr><td>Input voltage</td><td>12 V DC</td><td><span class="status target">Target</span></td></tr>
+                  <tr><td>Output voltage</td><td>5.03 V (5 V nominal)</td><td><span class="status calc">Calculated</span></td></tr>
+                  <tr><td>Output current</td><td>1 A</td><td><span class="status target">Target</span></td></tr>
+                  <tr><td>Output power</td><td>≈ 5 W</td><td><span class="status target">Target</span></td></tr>
+                  <tr><td>Switching frequency</td><td>150 kHz (fixed, internal oscillator)</td><td><span class="status target">Datasheet</span></td></tr>
+                  <tr><td>Duty cycle</td><td>≈ 0.42 (ideal)</td><td><span class="status calc">Calculated</span></td></tr>
+                  <tr><td>Inductor ripple current</td><td>≈ 0.59 A p-p</td><td><span class="status calc">Calculated</span></td></tr>
+                  <tr><td>Peak inductor current</td><td>≈ 1.3 A at 1 A load</td><td><span class="status calc">Calculated</span></td></tr>
+                  <tr><td>Efficiency</td><td>Not measured</td><td><span class="status none">No data yet</span></td></tr>
+                  <tr><td>Output voltage ripple</td><td>Not measured</td><td><span class="status none">No data yet</span></td></tr>
+                  <tr><td>Load transient response</td><td>Not measured</td><td><span class="status none">No data yet</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="gallery">
+            <h2><span class="num">10</span>Image gallery</h2>
+            <p class="muted">Select an image to enlarge it. All images are exported from the Autodesk Fusion Electronics design.</p>
+            <div class="gallery">
+              <figure><button type="button" data-lightbox data-full="../../assets/img/projects/buck-converter/hero.webp" data-caption="Populated 3D PCB assembly."><div class="plate"><img src="../../assets/img/projects/buck-converter/hero-sm.webp" width="800" height="500" loading="lazy" alt="Populated 3D PCB assembly"></div></button><figcaption>Populated 3D assembly</figcaption></figure>
+              <figure><button type="button" data-lightbox data-full="../../assets/img/projects/buck-converter/pcb-iso.webp" data-caption="Isometric PCB render."><div class="plate"><img src="../../assets/img/projects/buck-converter/pcb-iso-sm.webp" width="800" height="500" loading="lazy" alt="Isometric render of the PCB"></div></button><figcaption>Isometric render</figcaption></figure>
+              <figure><button type="button" data-lightbox data-full="../../assets/img/projects/buck-converter/pcb-angle.webp" data-caption="3D board from the input side."><div class="plate"><img src="../../assets/img/projects/buck-converter/pcb-angle-sm.webp" width="800" height="500" loading="lazy" alt="3D board seen from the input side"></div></button><figcaption>Input side</figcaption></figure>
+              <figure><button type="button" data-lightbox data-full="../../assets/img/projects/buck-converter/pcb-top-3d.webp" data-caption="Final PCB visualization, top view."><div class="plate"><img src="../../assets/img/projects/buck-converter/pcb-top-3d-sm.webp" width="800" height="500" loading="lazy" alt="Top view of the final 3D PCB"></div></button><figcaption>Final PCB, top view</figcaption></figure>
+              <figure><button type="button" data-lightbox data-full="../../assets/img/projects/buck-converter/pcb-detail.webp" data-caption="Close-up of the regulator, diode, inductor and capacitors."><div class="plate"><img src="../../assets/img/projects/buck-converter/pcb-detail-sm.webp" width="800" height="500" loading="lazy" alt="Close-up of the power stage components"></div></button><figcaption>Power stage detail</figcaption></figure>
+              <figure><button type="button" data-lightbox data-full="../../assets/img/projects/buck-converter/pcb-side.webp" data-caption="Side profile of the populated board."><div class="plate"><img src="../../assets/img/projects/buck-converter/pcb-side-sm.webp" width="800" height="500" loading="lazy" alt="Side profile of the populated board"></div></button><figcaption>Side profile</figcaption></figure>
+              <figure><button type="button" data-lightbox data-full="../../assets/img/projects/buck-converter/pcb-bottom-3d.webp" data-caption="Bottom of the 3D board."><div class="plate"><img src="../../assets/img/projects/buck-converter/pcb-bottom-3d-sm.webp" width="800" height="500" loading="lazy" alt="Bottom of the 3D board"></div></button><figcaption>Bottom side</figcaption></figure>
+              <figure><button type="button" data-lightbox data-bg="dark" data-full="../../assets/img/projects/buck-converter/layout-all-layers.webp" data-caption="PCB layout, top and bottom copper together."><div class="plate dark"><img src="../../assets/img/projects/buck-converter/layout-all-layers-sm.webp" width="800" height="640" loading="lazy" alt="PCB layout with both copper layers"></div></button><figcaption>Layout, both layers</figcaption></figure>
+              <figure><button type="button" data-lightbox data-bg="dark" data-full="../../assets/img/projects/buck-converter/layout-top-copper.webp" data-caption="Top copper routing."><div class="plate dark"><img src="../../assets/img/projects/buck-converter/layout-top-copper-sm.webp" width="800" height="640" loading="lazy" alt="Top copper routing"></div></button><figcaption>Top copper</figcaption></figure>
+              <figure><button type="button" data-lightbox data-bg="dark" data-full="../../assets/img/projects/buck-converter/layout-bottom-copper.webp" data-caption="Bottom copper ground plane."><div class="plate dark"><img src="../../assets/img/projects/buck-converter/layout-bottom-copper-sm.webp" width="800" height="640" loading="lazy" alt="Bottom copper ground plane"></div></button><figcaption>Bottom copper</figcaption></figure>
+              <figure><button type="button" data-lightbox data-bg="white" data-full="../../assets/img/projects/buck-converter/schematic.svg" data-caption="Schematic, redrawn from the Fusion design."><div class="plate white"><img src="../../assets/img/projects/buck-converter/schematic.svg" width="1000" height="420" loading="lazy" alt="Redrawn schematic"></div></button><figcaption>Schematic (redrawn)</figcaption></figure>
+              <figure><button type="button" data-lightbox data-bg="white" data-full="../../assets/img/projects/buck-converter/schematic-fusion-export.webp" data-caption="Original Fusion Electronics schematic export. Parts connect through net labels and supply symbols."><div class="plate white"><img src="../../assets/img/projects/buck-converter/schematic-fusion-export-sm.webp" width="1000" height="451" loading="lazy" alt="Original Fusion Electronics schematic export"></div></button><figcaption>Schematic (Fusion export)</figcaption></figure>
+            </div>
+          </section>
+
+          <section id="tools">
+            <h2><span class="num">11</span>Technologies &amp; software</h2>
+            <ul class="tags" style="margin-top:12px">
+              <li>Autodesk Fusion Electronics</li><li>Schematic capture</li><li>Two-layer PCB layout</li><li>ERC / DRC</li><li>3D PCB modeling</li><li>TI LM2596 datasheet</li>
+            </ul>
+          </section>
+
+          <section id="concepts">
+            <h2><span class="num">12</span>Key engineering concepts</h2>
+            <div class="concepts">
+              <div class="concept"><h3>Buck topology</h3><p>Switch, diode, inductor and capacitor stepping voltage down efficiently.</p></div>
+              <div class="concept"><h3>PWM duty cycle</h3><p>Output voltage set by the on-time fraction of each switching period.</p></div>
+              <div class="concept"><h3>Closed-loop regulation</h3><p>Error amplifier and divider holding the output at its setpoint.</p></div>
+              <div class="concept"><h3>Ripple &amp; filtering</h3><p>Inductor ripple current, capacitor ESR and output ripple voltage.</p></div>
+              <div class="concept"><h3>Conduction modes</h3><p>CCM vs. DCM and what sets the boundary.</p></div>
+              <div class="concept"><h3>Layout for power</h3><p>Hot-loop area, trace width, ground pours, stitching and thermal relief.</p></div>
+            </div>
+          </section>
+
+          <section id="files">
+            <h2><span class="num">13</span>Relevant files</h2>
+            <ul class="files">
+              <li><a href="../../assets/img/projects/buck-converter/schematic.svg" target="_blank" rel="noopener">Schematic, redrawn (SVG) <span class="meta">SVG · vector</span></a></li>
+              <li><a href="../../assets/img/projects/buck-converter/schematic-fusion-export.webp" target="_blank" rel="noopener">Schematic, Fusion Electronics export <span class="meta">WEBP</span></a></li>
+              <li><a href="../../assets/img/projects/buck-converter/layout-all-layers.webp" target="_blank" rel="noopener">PCB layout, both copper layers <span class="meta">WEBP</span></a></li>
+              <li><a href="https://www.ti.com/product/LM2596" target="_blank" rel="noopener">LM2596 product page and datasheet (Texas Instruments) <span class="meta">External</span></a></li>
+            </ul>
+          </section>
+
+          <div class="next-project reveal">
+            <a class="btn" href="../pops-combat-robotics/">← Pops Combat Robotics</a>
+            <a class="btn btn-primary" href="../../#projects">All projects</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <span>© 2026 Andres Garcia</span>
+      <span><a href="https://www.linkedin.com/in/andres-dfw" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/Andres-Garcia-Hub" target="_blank" rel="noopener">GitHub</a></span>
+    </div>
+  </footer>
+
+  <script src="../../assets/js/main.js" defer></script>
+</body>
+</html>

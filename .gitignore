@@ -1,0 +1,32 @@
+# OS and editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*~
+
+# Local tooling
+node_modules/
+.env
+.env.*
+*.log
+
+# Source exports and working files (keep the optimized images in assets/ only)
+_raw/
+*.psd
+*.f3d
+*.f3z
+*.fsch
+*.fbrd
+*.brd
+*.sch
+*.lbr
+*.step
+*.stp
+*.stl
+
+# Private documents — never publish
+*resume*.pdf
+*RESUM*.pdf

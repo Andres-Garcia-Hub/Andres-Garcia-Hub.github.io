@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 420" role="img" aria-labelledby="t d" font-family="IBM Plex Mono, ui-monospace, Menlo, monospace">
+  <title id="t">LM2596-ADJ buck converter schematic</title>
+  <desc id="d">12 V input on J1 with 470 uF input capacitor C1 feeding the LM2596S-ADJ regulator U1. The OUT pin drives the switch node, which connects to Schottky diode D1 to ground and 33 uH inductor L1. L1 feeds the 5 V output rail with 220 uF output capacitor C2, the feedback divider R2 3.09 k and R1 1.00 k returning to the FB pin, and output connector J2.</desc>
+  <rect width="1000" height="420" fill="#ffffff"/>
+  <g fill="none" stroke="#1d2b3a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <!-- ground rail -->
+    <path d="M90 340 H920"/>
+    <path d="M500 340 v14 M486 354 h28 M491 360 h18 M496 366 h8"/>
+    <!-- J1 -->
+    <rect x="40" y="100" width="34" height="220" rx="2"/>
+    <path d="M74 120 H90 M74 300 H90 V340"/>
+    <!-- +12V rail -->
+    <path d="M90 120 H360"/>
+    <!-- C1 polarized -->
+    <path d="M200 120 V214 M184 214 h32 M184 228 q16 -8 32 0 M200 226 V340"/>
+    <path d="M176 200 h8 M180 196 v8" stroke-width="1.5"/>
+    <!-- U1 -->
+    <rect x="360" y="90" width="170" height="150" rx="3"/>
+    <path d="M330 200 H360 M330 200 V340"/>
+    <path d="M445 240 V340"/>
+    <path d="M530 120 H620"/>
+    <path d="M530 200 H560"/>
+    <!-- D1 schottky, cathode up -->
+    <path d="M620 120 V214 M620 250 V340"/>
+    <path d="M604 250 L636 250 L620 222 Z"/>
+    <path d="M604 222 H636 M604 222 v-6 M636 222 v6"/>
+    <!-- L1 -->
+    <path d="M620 120 H640 a10 10 0 0 1 20 0 a10 10 0 0 1 20 0 a10 10 0 0 1 20 0 a10 10 0 0 1 20 0 H740"/>
+    <!-- +5V rail -->
+    <path d="M740 120 H920"/>
+    <!-- C2 polarized -->
+    <path d="M770 120 V214 M754 214 h32 M754 228 q16 -8 32 0 M770 226 V340"/>
+    <path d="M746 200 h8 M750 196 v8" stroke-width="1.5"/>
+    <!-- R2 / R1 -->
+    <path d="M850 120 V146 l-10 5 l20 10 l-20 10 l20 10 l-20 10 l10 5 V230"/>
+    <path d="M850 230 V250 l-10 5 l20 10 l-20 10 l20 10 l-20 10 l10 5 V340"/>
+    <path d="M850 230 H880"/>
+    <!-- J2 -->
+    <rect x="926" y="100" width="34" height="220" rx="2"/>
+    <path d="M920 120 H926 M920 300 H926 M920 300 V340"/>
+  </g>
+  <g fill="#1d2b3a">
+    <circle cx="200" cy="120" r="4"/><circle cx="200" cy="340" r="4"/><circle cx="330" cy="340" r="4"/><circle cx="445" cy="340" r="4"/>
+    <circle cx="620" cy="120" r="4"/><circle cx="620" cy="340" r="4"/><circle cx="770" cy="120" r="4"/><circle cx="770" cy="340" r="4"/>
+    <circle cx="850" cy="120" r="4"/><circle cx="850" cy="230" r="4"/><circle cx="850" cy="340" r="4"/><circle cx="500" cy="340" r="4"/>
+  </g>
+  <g font-size="13" fill="#1d2b3a">
+    <text x="57" y="92" text-anchor="middle" font-weight="600">J1</text>
+    <text x="57" y="124" text-anchor="middle" font-size="11">1</text><text x="57" y="304" text-anchor="middle" font-size="11">2</text>
+    <text x="57" y="74" text-anchor="middle" font-size="11" fill="#4a5d72">12 V IN</text>
+    <text x="943" y="92" text-anchor="middle" font-weight="600">J2</text>
+    <text x="943" y="124" text-anchor="middle" font-size="11">1</text><text x="943" y="304" text-anchor="middle" font-size="11">2</text>
+    <text x="943" y="74" text-anchor="middle" font-size="11" fill="#4a5d72">5 V OUT</text>
+    <text x="226" y="200" font-weight="600">C1</text><text x="226" y="216" font-size="12" fill="#4a5d72">470 µF</text><text x="226" y="231" font-size="12" fill="#4a5d72">35 V</text>
+    <text x="796" y="200" font-weight="600">C2</text><text x="796" y="216" font-size="12" fill="#4a5d72">220 µF</text><text x="796" y="231" font-size="12" fill="#4a5d72">25 V</text>
+    <text x="445" y="78" text-anchor="middle" font-weight="600">U1  LM2596S-ADJ</text>
+    <text x="370" y="124" font-size="12">VIN 1</text><text x="370" y="204" font-size="12">ON/OFF 5</text>
+    <text x="520" y="124" font-size="12" text-anchor="end">2 OUT</text><text x="520" y="204" font-size="12" text-anchor="end">4 FB</text>
+    <text x="445" y="232" font-size="12" text-anchor="middle">GND 3</text>
+    <text x="445" y="166" font-size="11" text-anchor="middle" fill="#4a5d72">150 kHz PWM</text>
+    <text x="566" y="204" font-size="12" font-weight="600" fill="#2a6fdb">FB</text>
+    <text x="886" y="234" font-size="12" font-weight="600" fill="#2a6fdb">FB</text>
+    <text x="644" y="244" font-weight="600">D1</text><text x="644" y="260" font-size="12" fill="#4a5d72">SS34</text>
+    <text x="680" y="98" text-anchor="middle" font-weight="600">L1</text><text x="680" y="150" text-anchor="middle" font-size="12" fill="#4a5d72">33 µH</text>
+    <text x="574" y="112" font-size="12" font-weight="600" fill="#c2410c">SW</text>
+    <text x="270" y="112" font-size="12" font-weight="600" fill="#2a6fdb">+12V</text>
+    <text x="820" y="112" font-size="12" font-weight="600" fill="#2a6fdb">+5V</text>
+    <text x="866" y="170" font-weight="600">R2</text><text x="866" y="186" font-size="12" fill="#4a5d72">3.09 k</text>
+    <text x="866" y="276" font-weight="600">R1</text><text x="866" y="292" font-size="12" fill="#4a5d72">1.00 k</text>
+    <text x="500" y="390" text-anchor="middle" font-size="12" fill="#4a5d72">GND</text>
+  </g>
+</svg>
