@@ -12,8 +12,9 @@ The site showcases hardware projects in power electronics, PCB design, robotics 
 |---|---|---|
 | Pops Combat Robotics | [`projects/pops-combat-robotics/`](projects/pops-combat-robotics/) | 3 lb beetleweight combat robot: electromechanical integration, electrical packaging, CAD and team leadership. |
 | Closed-Loop DC-DC Buck Converter | [`projects/buck-converter/`](projects/buck-converter/) | 12 V → 5 V, 1 A LM2596-ADJ buck converter: schematic, two-layer PCB layout and 3D board in Autodesk Fusion Electronics. |
+| Robotic Battery Management & Protection System | [`projects/robot-bms/`](projects/robot-bms/) | 3S battery monitor and protection board for the combat robot: BQ76920 AFE, ATtiny1614 C/C++ firmware, PCB, 3D board and robot fit check in Autodesk Fusion. Design files in `projects/robot-bms/files/`. |
 
-All project images are exported from the actual Autodesk Fusion models. The robot images come from an AI-assisted CAD reconstruction and the buck converter is an AI-assisted Fusion Electronics implementation; both pages say so.
+All project images are exported from the actual Autodesk Fusion models. The robot images come from an AI-assisted CAD reconstruction and the buck converter and battery management system are AI-assisted Fusion implementations; each page says so.
 
 ## Repository layout
 
@@ -23,7 +24,8 @@ All project images are exported from the actual Autodesk Fusion models. The robo
 ├── 404.html                      Not-found page (GitHub Pages serves it automatically)
 ├── projects/
 │   ├── pops-combat-robotics/     One folder per project, each with its own index.html
-│   └── buck-converter/
+│   ├── buck-converter/
+│   └── robot-bms/                Also holds files/ (firmware, schematic, board, library)
 ├── templates/
 │   └── project-template/         Starting point for new project pages (noindex, not linked)
 ├── assets/

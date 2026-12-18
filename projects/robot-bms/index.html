@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Robotic Battery Management &amp; Protection System | Andres Garcia</title>
+  <meta name="description" content="A 3S lithium battery monitor and protection board for a beetleweight combat robot: TI BQ76920 AFE, ATtiny1614 supervisor firmware in C/C++, 1 mΩ shunt and back-to-back MOSFET cut-off, designed in Autodesk Fusion Electronics.">
+  <meta name="author" content="Andres Garcia">
+  <meta name="theme-color" content="#0b111c">
+  <link rel="canonical" href="https://andres-garcia-hub.github.io/projects/robot-bms/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Robotic Battery Management &amp; Protection System">
+  <meta property="og:description" content="Cell voltage, pack current and temperature monitoring with real-time fault detection that isolates a 3S combat-robot battery on short circuit, overcurrent, undervoltage and thermal faults.">
+  <meta property="og:url" content="https://andres-garcia-hub.github.io/projects/robot-bms/">
+  <meta property="og:image" content="https://andres-garcia-hub.github.io/assets/img/projects/robot-bms/hero.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../../favicon.ico" sizes="any">
+  <link rel="icon" href="../../assets/img/brand/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../assets/img/brand/apple-touch-icon.png">
+  <link rel="preload" href="../../assets/fonts/Inter-400-700.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="../../" aria-label="Andres Garcia, home">
+        <img class="brand-mark" src="../../assets/img/brand/favicon.svg" alt="" width="30" height="30">
+        <span>Andres Garcia<small>ELECTRICAL ENGINEERING</small></span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu"><span></span></button>
+      <nav class="nav" id="site-nav" aria-label="Primary">
+        <a href="../../#projects" aria-current="page">Projects</a>
+        <a href="../../#skills">Skills</a>
+        <a href="../../#about">About</a>
+        <a href="../../#contact">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="project-hero">
+      <div class="container">
+        <div class="breadcrumb"><a href="../../">Home</a><span>/</span><a href="../../#projects">Projects</a><span>/</span>Robot Battery Management</div>
+        <span class="eyebrow">Embedded Systems · Battery Safety · PCB Design</span>
+        <h1>Robotic Battery Management &amp; Protection System</h1>
+        <p class="lead">A battery monitor and protection board for the 12&nbsp;V-class (3S) lithium packs used in our beetleweight combat robot. It measures every cell,
+          the pack current and two temperatures, and disconnects the battery when it sees a short circuit, overcurrent, a deeply discharged cell or signs of overheating.</p>
+
+        <dl class="facts">
+          <div><dt>Battery</dt><dd>3S Li-ion / LiPo · 9.0–12.75 V</dd></div>
+          <div><dt>Continuous target</dt><dd>40 A</dd></div>
+          <div><dt>Short-circuit trip</dt><dd>89 A in 100 µs (pit)</dd></div>
+          <div><dt>Sensing</dt><dd>3 cells · current · 2 NTCs</dd></div>
+          <div><dt>Controller</dt><dd>TI BQ76920 + ATtiny1614</dd></div>
+          <div><dt>PCB</dt><dd>2 layers · 54 × 44 mm</dd></div>
+        </dl>
+
+        <div class="notice" role="note">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/></svg>
+          <p><strong>About this design.</strong> The schematic, PCB, 3D models and firmware on this page are an AI-assisted implementation of the system, built in
+          Autodesk Fusion. The board has not been fabricated and the firmware has not run on hardware. Values are labeled <em>target</em> (design requirement),
+          <em>datasheet</em> or <em>calculated</em>. No measured bench data is shown.</p>
+        </div>
+
+        <figure class="plate feature reveal">
+          <img src="../../assets/img/projects/robot-bms/hero.webp"
+               srcset="../../assets/img/projects/robot-bms/hero-sm.webp 800w, ../../assets/img/projects/robot-bms/hero.webp 1600w"
+               sizes="(max-width: 1200px) 100vw, 1100px" width="1600" height="1000" fetchpriority="high"
+               alt="Populated 3D model of the BMS board: balance and thermistor connectors, BQ76920 monitor IC, ATtiny1614 microcontroller, four DPAK MOSFETs, current shunt, buzzer and battery wire pads">
+        </figure>
+      </div>
+    </section>
+
+    <section style="border-top:0">
+      <div class="container doc">
+        <aside class="doc-toc" aria-label="On this page">
+          <p>On this page</p>
+          <ol>
+            <li><a href="#overview">Overview</a></li>
+            <li><a href="#objectives">Technical objectives</a></li>
+            <li><a href="#architecture">System architecture</a></li>
+            <li><a href="#schematic">Schematic &amp; components</a></li>
+            <li><a href="#sensing">Measurement chain</a></li>
+            <li><a href="#protection">Protection &amp; fault policy</a></li>
+            <li><a href="#power">Power path &amp; thermal</a></li>
+            <li><a href="#firmware">Firmware</a></li>
+            <li><a href="#pcb">PCB layout</a></li>
+            <li><a href="#integration">Fitting it in the robot</a></li>
+            <li><a href="#specs">Specifications</a></li>
+            <li><a href="#gallery">Image gallery</a></li>
+            <li><a href="#tools">Technologies</a></li>
+            <li><a href="#files">Files</a></li>
+          </ol>
+        </aside>
+
+        <div class="doc-body">
+          <section id="overview">
+            <h2><span class="num">01</span>Overview</h2>
+            <p>
+              Lithium packs are the most dangerous part of a combat robot. A 450&nbsp;mAh LiPo can deliver well over 50&nbsp;A into a pinched wire, and a cell that
+              is over-discharged during a fight, or punctured by a hit, can heat up and vent or catch fire. Commercial hobby packs have no protection of their own,
+              so the only thing between a fault and a fire is the driver noticing in time.
+            </p>
+            <p>
+              This project adds that protection to the <a href="../pops-combat-robotics/">Pops Combat Robotics</a> beetleweight. A small board sits between the pack
+              and the robot's main power switch. A dedicated battery-monitor IC (TI BQ76920) measures the cells and current and can cut power within microseconds on its own.
+              A microcontroller (ATtiny1614) reads those measurements over I²C, adds temperature-rise and cross-check logic, sounds an alarm and decides when to
+              isolate the battery. The board runs in a <strong>pit</strong> mode with conservative limits and a <strong>match</strong> mode that only cuts power on
+              faults that threaten a fire, because losing power in the middle of a fight loses the match.
+            </p>
+          </section>
+
+          <section id="objectives">
+            <h2><span class="num">02</span>Technical objectives</h2>
+            <ul>
+              <li>Monitor each cell voltage, the pack current and the pack and MOSFET temperatures of a 3S (11.1&nbsp;V nominal) lithium pack.</li>
+              <li>Isolate the battery in hardware on short circuit and overcurrent, without waiting for software.</li>
+              <li>Detect overvoltage, undervoltage, cell imbalance, over-temperature and a fast temperature rise (a thermal-runaway precursor) in firmware.</li>
+              <li>Carry the robot's drive and weapon current (40&nbsp;A continuous target) with low loss, in a board small enough for a 3&nbsp;lb robot.</li>
+              <li>Give the driver clear feedback: status LEDs, a buzzer, and a UART telemetry stream for the pits.</li>
+              <li>Keep the firmware's decision logic testable on a PC, separate from the hardware drivers.</li>
+            </ul>
+          </section>
+
+          <section id="architecture">
+            <h2><span class="num">03</span>System architecture</h2>
+            <figure class="figure reveal">
+              <div class="plate white auto">
+                <img src="../../assets/img/projects/robot-bms/block-diagram.svg" width="1000" height="470" loading="lazy"
+                     alt="Block diagram: the 3S pack's balance taps feed the BQ76920 AFE. The AFE talks to the ATtiny1614 over I2C with CRC and an ALERT line. The pack negative passes through a 1 milliohm shunt, two discharge MOSFETs and two charge MOSFETs to the robot's negative terminal. The AFE senses the shunt and drives both MOSFET gates.">
+              </div>
+              <figcaption><b>Block diagram.</b> Low-side protection: the switches sit in the negative lead, so the robot's positive rail is never interrupted by the board.</figcaption>
+            </figure>
+            <ul>
+              <li><strong>Analog front end (U1, BQ7692003).</strong> Measures the three cells with a 14-bit ADC, integrates the shunt current with a coulomb counter,
+                reads the pack thermistor and drives the MOSFET gates. Its own comparators trip the discharge FETs on short circuit and overcurrent, and on cell
+                over- and undervoltage after a programmable delay.</li>
+              <li><strong>Supervisor (U2, ATtiny1614).</strong> Powered from the AFE's 3.3&nbsp;V regulator. Configures the AFE, polls it at 10&nbsp;Hz, reads the
+                FET thermistor and an independent pack-voltage divider, and runs the fault policy.</li>
+              <li><strong>Power path.</strong> B− → 1&nbsp;mΩ shunt → two parallel discharge MOSFETs → two parallel charge MOSFETs → P−. The two pairs are connected
+                drain to drain, so their body diodes face opposite ways and either pair can block current in its direction.</li>
+            </ul>
+          </section>
+
+          <section id="schematic">
+            <h2><span class="num">04</span>Schematic &amp; components</h2>
+            <figure class="figure reveal">
+              <div class="plate white auto">
+                <img src="../../assets/img/projects/robot-bms/schematic-fusion-export.webp"
+                     srcset="../../assets/img/projects/robot-bms/schematic-fusion-export-sm.webp 1000w, ../../assets/img/projects/robot-bms/schematic-fusion-export.webp 2400w"
+                     sizes="(max-width: 980px) 100vw, 820px" width="2400" height="1689" loading="lazy"
+                     alt="Fusion Electronics schematic in four blocks: battery and balance input, BQ76920 monitor and protection AFE, ATtiny1614 supervisor with status LEDs and alarm buzzer, and the shunt and MOSFET power path">
+              </div>
+              <figcaption><b>Fusion Electronics schematic.</b> Blocks connect through net labels. Select the image in the <a href="#gallery">gallery</a> to enlarge it.</figcaption>
+            </figure>
+
+            <div class="table-wrap">
+              <table class="spec-table">
+                <thead><tr><th>Ref</th><th>Part</th><th>Value / rating</th><th>Role</th></tr></thead>
+                <tbody>
+                  <tr><td>U1</td><td>TI BQ7692003PWR (TSSOP-20)</td><td>3–5 cells, I²C 0x08 with CRC, 3.3 V REGOUT</td><td>Cell, current and temperature measurement; hardware SCD/OCD/OV/UV protection; FET drive</td></tr>
+                  <tr><td>U2</td><td>Microchip ATtiny1614 (SOIC-14)</td><td>16 KB flash, 10-bit ADC</td><td>Supervisor firmware, alarms and telemetry</td></tr>
+                  <tr><td>Q1–Q4</td><td>Diodes Inc. DMTH4004LK3 (DPAK)</td><td>40 V, 3 mΩ max at V<sub>GS</sub> = 10 V</td><td>Q1+Q2 discharge switch, Q3+Q4 charge switch, back to back</td></tr>
+                  <tr><td>RS1</td><td>Vishay WSLP2512R0010FEA</td><td>1 mΩ, 1%, 3 W, 2512</td><td>Current shunt for the coulomb counter and SCD/OCD comparators</td></tr>
+                  <tr><td>D1</td><td>SMBJ15CA</td><td>15 V bidirectional TVS</td><td>Clamps motor and switching transients between VBAT and P−</td></tr>
+                  <tr><td>R1–R4, C1–C3</td><td>0805</td><td>100 Ω / 1 µF</td><td>Cell input filters</td></tr>
+                  <tr><td>R10, R11, C8</td><td>0805</td><td>100 Ω / 100 Ω / 0.1 µF</td><td>Differential filter on the shunt sense lines (SRP, SRN)</td></tr>
+                  <tr><td>J2, J3</td><td>JST XH 4-pin, JST PH 2-pin</td><td>Balance lead, pack NTC</td><td>Cell taps and the 10 kΩ pack thermistor taped to the battery</td></tr>
+                  <tr><td>RT1</td><td>Murata NCP21XH103</td><td>10 kΩ NTC, B = 3380</td><td>MOSFET copper temperature</td></tr>
+                  <tr><td>R16, R17</td><td>0805, 1%</td><td>100 kΩ / 20 kΩ</td><td>Independent pack-voltage divider into the MCU</td></tr>
+                  <tr><td>BZ1, Q5</td><td>PUI AI-1223-TWT-12V, 2N7002</td><td>12 mm buzzer</td><td>Audible alarm driven from the pack</td></tr>
+                  <tr><td>S1, R6</td><td>6 mm tactile switch, 47 kΩ</td><td>WAKE</td><td>Boots the AFE from ship mode and clears latched faults</td></tr>
+                  <tr><td>J4</td><td>2×3 header</td><td>UPDI / UART</td><td>Programming, telemetry, and the pit/match mode jumper</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="dim" style="margin-top:12px;font-size:.9rem">3S wiring follows the BQ76920 datasheet's cell-connection table for three cells: VC4, VC3 and VC2 are tied together, and the cells sit on VC1–VC0, VC2–VC1 and VC5–VC4.</p>
+          </section>
+
+          <section id="sensing">
+            <h2><span class="num">05</span>Measurement chain</h2>
+            <h3>Cell voltages</h3>
+            <p>
+              Each balance tap reaches the AFE through a 100&nbsp;Ω resistor and a 1&nbsp;µF capacitor. That RC filter keeps motor noise out of the cell measurements
+              and limits the current into the IC pins during a hot-plug of the balance lead.
+            </p>
+            <div class="equation">
+              f<sub>c</sub> = 1 / (2π × 100 Ω × 1 µF) ≈ <strong>1.6 kHz</strong>
+              <span class="note">Calculated. Time constant 100 µs, short next to the 250 ms cell sampling interval.</span>
+            </div>
+            <p>
+              The AFE's ADC has a nominal 382&nbsp;µV/LSB gain, and each chip stores its own trimmed gain and offset. The firmware reads those factory values and converts
+              each reading as V = ADC × GAIN + OFFSET, so cell readings use the per-part calibration and not a hard-coded constant.
+            </p>
+
+            <h3>Pack current</h3>
+            <p>
+              The coulomb counter measures the voltage across the 1&nbsp;mΩ shunt with an 8.44&nbsp;µV/LSB resolution. With this shunt that gives:
+            </p>
+            <div class="equation">
+              I<sub>LSB</sub> = 8.44 µV / 1 mΩ = <strong>8.44 mA per count</strong><br>
+              40 A → 40 mV across the shunt → ≈ 4,740 counts
+              <span class="note">Calculated from the datasheet's coulomb-counter LSB. Same arithmetic as the firmware's current_mA() helper, which the host unit tests check.</span>
+            </div>
+            <p>
+              The sense lines run as a pair from the shunt pads to SRP and SRN through 100&nbsp;Ω each, with 0.1&nbsp;µF across them. This differential filter
+              (corner ≈ 1 / (2π × 200&nbsp;Ω × 0.1&nbsp;µF) ≈ 8&nbsp;kHz, calculated) rejects PWM ripple from the motor controllers while staying fast enough for the
+              100&nbsp;µs short-circuit comparator.
+            </p>
+
+            <h3>Temperature</h3>
+            <p>
+              A 10&nbsp;kΩ NTC on the pack connects to the AFE's TS1 input. A second NTC (RT1) sits on the MOSFET copper with a 10&nbsp;kΩ pull-up to 3.3&nbsp;V and
+              is read by the MCU. Both are converted with the beta model, 1/T = 1/T<sub>25</sub> + ln(R/10&nbsp;kΩ)/B. An open pack thermistor reads as nearly
+              3.3&nbsp;V and is flagged as a fault instead of being reported as a very cold battery.
+            </p>
+
+            <h3>Independent cross-check and reliable I²C</h3>
+            <ul>
+              <li><strong>Divider.</strong> R16/R17 (100&nbsp;k / 20&nbsp;k) feed pack voltage ÷ 6 to the MCU: 12.6&nbsp;V becomes 2.1&nbsp;V, inside the 3.3&nbsp;V ADC range (calculated). If this disagrees with the AFE's pack reading by more than 600&nbsp;mV, the firmware flags a mismatch, which catches a broken tap or a failing AFE.</li>
+              <li><strong>CRC.</strong> The BQ7692003 variant requires a CRC-8 (polynomial x⁸&nbsp;+&nbsp;x²&nbsp;+&nbsp;x&nbsp;+&nbsp;1) on its I²C transfers. The firmware checks it on reads and appends it on writes, so a corrupted reading in an electrically noisy robot is discarded instead of acted on.</li>
+            </ul>
+          </section>
+
+          <section id="protection">
+            <h2><span class="num">06</span>Protection thresholds &amp; fault policy</h2>
+            <p>
+              Protection works in two layers. The AFE's comparators handle the fast, hard faults on their own and open the discharge MOSFETs directly. The firmware adds
+              the slower checks and decides which faults are allowed to cut power in each mode. A jumper on the header selects the mode: fitted is <strong>match</strong>,
+              open is <strong>pit</strong>.
+            </p>
+            <div class="table-wrap">
+              <table class="spec-table">
+                <thead><tr><th>Fault</th><th>Pit mode</th><th>Match mode</th><th>Detected by</th></tr></thead>
+                <tbody>
+                  <tr><td>Short circuit (SCD)</td><td>89 mV = 89 A, 100 µs: <b>cut</b></td><td>133 mV = 133 A, 100 µs: <b>cut</b></td><td>AFE hardware</td></tr>
+                  <tr><td>Overcurrent (OCD)</td><td>56 mV = 56 A, 320 ms: <b>cut</b></td><td>100 mV = 100 A, 1,280 ms: <b>cut</b></td><td>AFE hardware</td></tr>
+                  <tr><td>Cell overvoltage</td><td>&gt; 4.25 V: <b>cut</b></td><td>&gt; 4.25 V: alarm</td><td>AFE + firmware</td></tr>
+                  <tr><td>Cell undervoltage, warning</td><td>&lt; 3.30 V: alarm</td><td>&lt; 3.30 V: alarm</td><td>Firmware</td></tr>
+                  <tr><td>Cell undervoltage, critical</td><td>&lt; 3.00 V: <b>cut</b> (AFE also at 3.00 V, 4 s)</td><td>alarm; AFE last-ditch cut at 2.80 V, 16 s</td><td>Firmware + AFE</td></tr>
+                  <tr><td>Cell imbalance</td><td>&gt; 150 mV: alarm</td><td>&gt; 150 mV: alarm</td><td>Firmware</td></tr>
+                  <tr><td>Pack temperature</td><td>&gt; 55 °C: <b>cut</b></td><td>&gt; 55 °C: alarm</td><td>Firmware (pack NTC)</td></tr>
+                  <tr><td>Pack critical temperature</td><td>&gt; 65 °C: <b>cut</b></td><td>&gt; 65 °C: <b>cut</b></td><td>Firmware (pack NTC)</td></tr>
+                  <tr><td>Temperature rise rate</td><td>&gt; 1 °C/s: <b>cut</b></td><td>&gt; 1 °C/s: <b>cut</b></td><td>Firmware (smoothed dT/dt)</td></tr>
+                  <tr><td>MOSFET temperature</td><td>&gt; 100 °C: <b>cut</b></td><td>&gt; 100 °C: alarm</td><td>Firmware (board NTC)</td></tr>
+                  <tr><td>Pack NTC open</td><td><b>cut</b></td><td>alarm</td><td>Firmware</td></tr>
+                  <tr><td>Lost I²C to the AFE</td><td>alarm</td><td>alarm</td><td>Firmware</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p style="margin-top:16px">
+              Short circuit, critical pack temperature and a fast temperature rise cut power in every mode, because they are fire precursors. Lost communication with the AFE
+              never cuts power by itself: the AFE keeps enforcing its own hardware limits even if the MCU stops talking to it. Thresholds are set in shunt millivolts
+              (the AFE's RSNS = 1 range), so with a 1&nbsp;mΩ shunt one millivolt equals one amp. The match-mode overcurrent delay is long so that weapon spin-up does not trip it.
+            </p>
+          </section>
+
+          <section id="power">
+            <h2><span class="num">07</span>Power path &amp; thermal design</h2>
+            <h3>Shunt dissipation</h3>
+            <div class="equation">
+              P<sub>shunt</sub> = I² × R = (40 A)² × 1 mΩ = <strong>1.6 W</strong>
+              <span class="note">Calculated at the 40 A continuous target, about half the part's 3 W rating. At the 89 A short-circuit trip the shunt sees ≈ 7.9 W for at most 100 µs.</span>
+            </div>
+            <h3>MOSFET conduction loss</h3>
+            <p>
+              Current passes through one discharge FET pair and one charge FET pair in series. Two FETs in parallel share it, so each carries about 20&nbsp;A at the target:
+            </p>
+            <div class="equation">
+              P<sub>FET</sub> = (20 A)² × 3 mΩ = 1.2 W each · 4 FETs → <strong>4.8 W total</strong><br>
+              Path resistance ≈ 1.5 mΩ + 1.5 mΩ + 1 mΩ = 4 mΩ → 0.16 V drop at 40 A
+              <span class="note">Calculated with the datasheet's maximum R<sub>DS(on)</sub> at V<sub>GS</sub> = 10 V, a worst-case figure. The AFE drives the gates from its internal supply, so actual gate voltage, and R<sub>DS(on)</sub>, would need to be confirmed on hardware.</span>
+            </div>
+            <p>
+              The FETs and shunt sit on wide copper pours (0.6&nbsp;mm minimum on the power class, with full pours for B−, the shared drain node and P−) stitched to the
+              bottom layer with vias. RT1 sits on that copper so the firmware sees the MOSFET temperature directly. In a match the robot draws its peak current in short
+              bursts, so the average loss is lower than the continuous figure.
+            </p>
+            <h3>Gate drive and transients</h3>
+            <ul>
+              <li>1&nbsp;kΩ series resistors (R12, R14) slow the gate edges slightly to limit ringing; 1&nbsp;MΩ gate-source resistors (R13, R15) hold the FETs off if a gate pin floats.</li>
+              <li>The SMBJ15CA TVS clamps inductive kicks from the drive and weapon motors that appear across the open switch when the board cuts power under load.</li>
+              <li>The BQ76920 needs no separate supply. Its REGSRC pin runs from the pack with a 1&nbsp;µF bypass, its BAT pin sees the pack through a 100&nbsp;Ω / 4.7&nbsp;µF filter, and its 3.3&nbsp;V output (20&nbsp;mA maximum) powers the MCU, LEDs and pull-ups.</li>
+            </ul>
+          </section>
+
+          <section id="firmware">
+            <h2><span class="num">08</span>Firmware</h2>
+            <p>
+              The supervisor firmware is written in C/C++ for the ATtiny1614 (Arduino-style, megaTinyCore). It is split into two parts. <code>bms_math.h</code> holds
+              all conversions and the fault policy as pure functions with no hardware dependencies. <code>robot_bms.ino</code> holds the I²C driver, pin handling and
+              the main loop. That split lets the decision logic be compiled and unit-tested on a PC.
+            </p>
+            <ol>
+              <li><strong>Start-up.</strong> Read the AFE's factory gain and offset, write the protection registers for the selected mode, keep both FET pairs off, and chirp the buzzer.</li>
+              <li><strong>Every 100 ms (10 Hz).</strong> Read the three cells, the pack voltage, the coulomb counter and the pack NTC from the AFE; read the FET NTC and the divider on the MCU; update a smoothed dT/dt.</li>
+              <li><strong>Evaluate.</strong> <code>evaluate()</code> turns one sample into a set of fault flags. <code>shouldCut()</code> masks those flags with the cut list for the current mode.</li>
+              <li><strong>Act.</strong> On a cut, open both FET pairs and latch the fault. The latch only clears after the pack has recovered <em>and</em> the WAKE button or a power cycle resets the board, so the robot never re-energizes by itself after a short or a fire precursor.</li>
+              <li><strong>Report.</strong> Green LED for normal, red for faults, a 4&nbsp;Hz buzzer chirp for warnings and a continuous tone for a cut. A CSV line at 115,200&nbsp;baud gives cell voltages, current, temperatures and fault flags for logging in the pits.</li>
+            </ol>
+            <p>
+              <strong>Status:</strong> 21 host-side unit tests cover the gain decoding, cell, pack and current conversions, the NTC model, the CRC-8 and the pit/match cut
+              decisions, and they pass with g++. The firmware has not yet been compiled for the ATtiny1614 or run on a board.
+            </p>
+          </section>
+
+          <section id="pcb">
+            <h2><span class="num">09</span>PCB layout</h2>
+            <figure class="figure reveal">
+              <div class="plate dark auto">
+                <img src="../../assets/img/projects/robot-bms/layout-all.webp" width="1570" height="1268" loading="lazy"
+                     srcset="../../assets/img/projects/robot-bms/layout-all-sm.webp 800w, ../../assets/img/projects/robot-bms/layout-all.webp 1570w" sizes="(max-width: 980px) 100vw, 820px"
+                     alt="Two-layer PCB layout. The lower half holds the high-current path: B- pad, shunt, four DPAK MOSFETs on large copper pours and the P- pad. The upper half holds the balance connector, the BQ76920, the ATtiny1614, LEDs, buzzer and programming header.">
+              </div>
+              <figcaption><b>Both copper layers.</b> Red is top copper, blue is bottom. The power path runs along the bottom edge; the measurement and control circuitry sits above it.</figcaption>
+            </figure>
+            <ul>
+              <li><strong>Separated zones.</strong> High current flows only along the lower half of the board, from the B− pad through the shunt and the MOSFETs to P−. The AFE, MCU and their small-signal traces stay in the upper half.</li>
+              <li><strong>Current sensing.</strong> SRP and SRN take their signals from the two ends of the shunt and run as a pair through their filter to the AFE, away from the switching copper.</li>
+              <li><strong>Net classes.</strong> 0.254&nbsp;mm for signals, 0.3&nbsp;mm for supply nets, 0.6&nbsp;mm minimum for the power class, plus solid pours on B−, the MOSFET drain node and P−.</li>
+              <li><strong>Ground.</strong> The bottom layer is a ground pour tied to the top with stitching vias, and most ground pads in the control area have their own via.</li>
+              <li><strong>Mechanical.</strong> Four 2.7&nbsp;mm holes for M2.5 standoffs, 5.5&nbsp;mm wire pads for the pack leads, and silkscreen for BAL, NTC, WAKE, UPDI/UART, OK and FAULT.</li>
+            </ul>
+            <div class="two-up">
+              <figure class="figure reveal" style="margin:0">
+                <div class="plate dark auto"><img src="../../assets/img/projects/robot-bms/layout-top-sm.webp" width="800" height="646" loading="lazy" alt="Top copper layer"></div>
+                <figcaption><b>Top copper.</b> Signal routing and the power pours.</figcaption>
+              </figure>
+              <figure class="figure reveal" style="margin:0">
+                <div class="plate dark auto"><img src="../../assets/img/projects/robot-bms/layout-bottom-sm.webp" width="800" height="646" loading="lazy" alt="Bottom copper layer"></div>
+                <figcaption><b>Bottom copper.</b> Ground pour, power-path copper and the remaining traces.</figcaption>
+              </figure>
+            </div>
+            <p style="margin-top:24px">
+              <strong>Design status:</strong> Fusion reports no unrouted connections, and the electrical rule check reports the schematic and board as consistent. The design
+              rule check lists one clearance error, a stitching via 0.15&nbsp;mm from a pad of the same P− net where the rule asks for 0.2&nbsp;mm, plus two warnings.
+              That via would be moved before ordering boards. The board silkscreen label also overlaps two MOSFET bodies and would be moved.
+            </p>
+          </section>
+
+          <section id="integration">
+            <h2><span class="num">10</span>Fitting it in the robot</h2>
+            <figure class="figure reveal">
+              <div class="plate">
+                <img src="../../assets/img/projects/robot-bms/robot-fit-iso.webp"
+                     srcset="../../assets/img/projects/robot-bms/robot-fit-iso-sm.webp 800w, ../../assets/img/projects/robot-bms/robot-fit-iso.webp 1600w"
+                     sizes="(max-width: 980px) 100vw, 820px" width="1600" height="1000" loading="lazy"
+                     alt="The beetleweight robot with its top plate hidden. The BMS board hangs upside down on four white standoffs above the battery, between the drive motors and the weapon motor.">
+              </div>
+              <figcaption><b>BMS in the robot.</b> Top plate hidden. The board mounts to the underside of the top plate, components facing down over the battery.</figcaption>
+            </figure>
+            <p>
+              The board was placed in a copy of the robot's Fusion assembly, leaving the original design untouched. It hangs from the top plate on four 3&nbsp;mm nylon standoffs,
+              components facing down, directly above the battery. That keeps the pack leads and balance lead short and puts the pack thermistor lead within reach of the battery.
+            </p>
+            <ul>
+              <li><strong>Clearance check.</strong> Fusion's interference analysis finds no contact between the board and the robot. The closest points are the connector and header pins, about 1.2&nbsp;mm below the top plate.</li>
+              <li><strong>Orientation.</strong> The first placement put the programming header against the weapon ESC's power leads, so the board was turned 180° to move the header clear.</li>
+              <li><strong>Wiring.</strong> The board goes in the negative lead: battery negative to B−, P− to the robot's ground, P+ as a sense tap on the positive lead. Pack leads are not modeled in the assembly.</li>
+              <li><strong>Battery voltage.</strong> This board targets 3S (12&nbsp;V class) packs. The robot's CAD shows a 4S pack, which would need the four-cell tap wiring and adjusted thresholds; that version is not part of this design.</li>
+            </ul>
+            <div class="two-up">
+              <figure class="figure reveal" style="margin:0">
+                <div class="plate"><img src="../../assets/img/projects/robot-bms/robot-fit-detail-sm.webp" width="800" height="500" loading="lazy" alt="Close-up of the BMS board on its standoffs above the battery"></div>
+                <figcaption><b>Close-up.</b> Standoffs, board underside and the battery below.</figcaption>
+              </figure>
+              <figure class="figure reveal" style="margin:0">
+                <div class="plate"><img src="../../assets/img/projects/robot-bms/robot-fit-top-sm.webp" width="700" height="733" loading="lazy" alt="Top-down view of the robot with the BMS board centered over the battery"></div>
+                <figcaption><b>Top view.</b> The board fits between the drive motors and the weapon ESC.</figcaption>
+              </figure>
+            </div>
+          </section>
+
+          <section id="specs">
+            <h2><span class="num">11</span>Specifications: target vs. calculated vs. measured</h2>
+            <div class="table-wrap">
+              <table class="spec-table">
+                <thead><tr><th>Parameter</th><th>Value</th><th>Source</th></tr></thead>
+                <tbody>
+                  <tr><td>Battery</td><td>3S Li-ion / LiPo, 11.1 V nominal</td><td><span class="status target">Target</span></td></tr>
+                  <tr><td>Continuous current</td><td>40 A</td><td><span class="status target">Target</span></td></tr>
+                  <tr><td>Short-circuit trip</td><td>89 A / 100 µs (pit), 133 A / 100 µs (match)</td><td><span class="status calc">Calculated</span></td></tr>
+                  <tr><td>Overcurrent trip</td><td>56 A / 320 ms (pit), 100 A / 1,280 ms (match)</td><td><span class="status calc">Calculated</span></td></tr>
+                  <tr><td>Current resolution</td><td>8.44 mA per count</td><td><span class="status calc">Calculated</span></td></tr>
+                  <tr><td>Cell ADC resolution</td><td>≈ 382 µV/LSB, 14-bit</td><td><span class="status target">Datasheet</span></td></tr>
+                  <tr><td>Shunt dissipation at 40 A</td><td>1.6 W (3 W part)</td><td><span class="status calc">Calculated</span></td></tr>
+                  <tr><td>MOSFET loss at 40 A</td><td>≤ 4.8 W total (max R<sub>DS(on)</sub>)</td><td><span class="status calc">Calculated</span></td></tr>
+                  <tr><td>Path voltage drop at 40 A</td><td>≤ 0.16 V</td><td><span class="status calc">Calculated</span></td></tr>
+                  <tr><td>Monitoring loop</td><td>10 Hz, 115,200 baud telemetry</td><td><span class="status target">Target</span></td></tr>
+                  <tr><td>Quiescent current</td><td>Not measured</td><td><span class="status none">No data yet</span></td></tr>
+                  <tr><td>Measurement accuracy</td><td>Not measured</td><td><span class="status none">No data yet</span></td></tr>
+                  <tr><td>Trip times and temperatures</td><td>Not measured</td><td><span class="status none">No data yet</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="gallery">
+            <h2><span class="num">12</span>Image gallery</h2>
+            <p class="muted">Select an image to enlarge it. All images are exported from the Autodesk Fusion design.</p>
+            <div class="gallery">
+              <figure><button type="button" data-lightbox data-full="../../assets/img/projects/robot-bms/hero.webp" data-caption="Populated 3D PCB."><div class="plate"><img src="../../assets/img/projects/robot-bms/hero-sm.webp" width="800" height="500" loading="lazy" alt="Populated 3D PCB"></div></button><figcaption>Populated 3D board</figcaption></figure>
+              <figure><button type="button" data-lightbox data-full="../../assets/img/projects/robot-bms/pcb-top-3d.webp" data-caption="3D board, top view."><div class="plate"><img src="../../assets/img/projects/robot-bms/pcb-top-3d-sm.webp" width="800" height="632" loading="lazy" alt="Top view of the 3D board"></div></button><figcaption>3D board, top view</figcaption></figure>
+              <figure><button type="button" data-lightbox data-full="../../assets/img/projects/robot-bms/robot-fit-iso.webp" data-caption="BMS fitted in the robot, top plate hidden."><div class="plate"><img src="../../assets/img/projects/robot-bms/robot-fit-iso-sm.webp" width="800" height="500" loading="lazy" alt="BMS fitted in the robot"></div></button><figcaption>Fitted in the robot</figcaption></figure>
+              <figure><button type="button" data-lightbox data-full="../../assets/img/projects/robot-bms/robot-fit-detail.webp" data-caption="Board on its standoffs above the battery."><div class="plate"><img src="../../assets/img/projects/robot-bms/robot-fit-detail-sm.webp" width="800" height="500" loading="lazy" alt="Board on standoffs above the battery"></div></button><figcaption>Mounting detail</figcaption></figure>
+              <figure><button type="button" data-lightbox data-full="../../assets/img/projects/robot-bms/robot-fit-top.webp" data-caption="Top-down view of the robot with the BMS installed."><div class="plate"><img src="../../assets/img/projects/robot-bms/robot-fit-top-sm.webp" width="700" height="733" loading="lazy" alt="Top-down view of the robot with the BMS"></div></button><figcaption>Robot, top view</figcaption></figure>
+              <figure><button type="button" data-lightbox data-bg="dark" data-full="../../assets/img/projects/robot-bms/layout-all.webp" data-caption="PCB layout, both copper layers."><div class="plate dark"><img src="../../assets/img/projects/robot-bms/layout-all-sm.webp" width="800" height="646" loading="lazy" alt="PCB layout with both copper layers"></div></button><figcaption>Layout, both layers</figcaption></figure>
+              <figure><button type="button" data-lightbox data-bg="dark" data-full="../../assets/img/projects/robot-bms/layout-top.webp" data-caption="Top copper."><div class="plate dark"><img src="../../assets/img/projects/robot-bms/layout-top-sm.webp" width="800" height="646" loading="lazy" alt="Top copper"></div></button><figcaption>Top copper</figcaption></figure>
+              <figure><button type="button" data-lightbox data-bg="dark" data-full="../../assets/img/projects/robot-bms/layout-bottom.webp" data-caption="Bottom copper."><div class="plate dark"><img src="../../assets/img/projects/robot-bms/layout-bottom-sm.webp" width="800" height="646" loading="lazy" alt="Bottom copper"></div></button><figcaption>Bottom copper</figcaption></figure>
+              <figure><button type="button" data-lightbox data-bg="white" data-full="../../assets/img/projects/robot-bms/schematic-fusion-export.webp" data-caption="Fusion Electronics schematic export."><div class="plate white"><img src="../../assets/img/projects/robot-bms/schematic-fusion-export-sm.webp" width="1000" height="704" loading="lazy" alt="Fusion Electronics schematic"></div></button><figcaption>Schematic (Fusion export)</figcaption></figure>
+              <figure><button type="button" data-lightbox data-bg="white" data-full="../../assets/img/projects/robot-bms/block-diagram.svg" data-caption="System block diagram."><div class="plate white"><img src="../../assets/img/projects/robot-bms/block-diagram.svg" width="1000" height="470" loading="lazy" alt="System block diagram"></div></button><figcaption>Block diagram</figcaption></figure>
+            </div>
+          </section>
+
+          <section id="tools">
+            <h2><span class="num">13</span>Technologies &amp; software</h2>
+            <ul class="tags" style="margin-top:12px">
+              <li>Autodesk Fusion Electronics</li><li>Fusion 3D assembly</li><li>Embedded C/C++</li><li>ATtiny1614 / megaTinyCore</li><li>I²C with CRC-8</li><li>TI BQ76920 AFE</li><li>ERC / DRC</li><li>Host-side unit testing</li><li>Python (design scripting)</li>
+            </ul>
+          </section>
+
+          <section id="files">
+            <h2><span class="num">14</span>Relevant files</h2>
+            <ul class="files">
+              <li><a href="files/firmware/robot_bms/robot_bms.ino" target="_blank" rel="noopener">Supervisor firmware, main loop and AFE driver <span class="meta">C++ · .ino</span></a></li>
+              <li><a href="files/firmware/robot_bms/bms_math.h" target="_blank" rel="noopener">Conversions and fault policy <span class="meta">C++ header</span></a></li>
+              <li><a href="files/firmware/test/test_bms_math.cpp" target="_blank" rel="noopener">Host-side unit tests <span class="meta">C++</span></a></li>
+              <li><a href="files/hardware/Robot_BMS.sch" download>Schematic (EAGLE / Fusion Electronics XML) <span class="meta">.sch</span></a></li>
+              <li><a href="files/hardware/Robot_BMS.brd" download>Board layout (EAGLE / Fusion Electronics XML) <span class="meta">.brd</span></a></li>
+              <li><a href="files/hardware/Robot_BMS.lbr" download>Part library <span class="meta">.lbr</span></a></li>
+              <li><a href="files/hardware/gen_bms.py" target="_blank" rel="noopener">Python script that generates the schematic, board and library <span class="meta">Python</span></a></li>
+              <li><a href="https://www.ti.com/product/BQ76920" target="_blank" rel="noopener">BQ76920 product page and datasheet (Texas Instruments) <span class="meta">External</span></a></li>
+              <li><a href="https://www.microchip.com/en-us/product/ATTINY1614" target="_blank" rel="noopener">ATtiny1614 product page (Microchip) <span class="meta">External</span></a></li>
+            </ul>
+          </section>
+
+          <div class="next-project reveal">
+            <a class="btn" href="../buck-converter/">← DC-DC Buck Converter</a>
+            <a class="btn btn-primary" href="../../#projects">All projects</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <span>© 2026 Andres Garcia</span>
+      <span><a href="https://www.linkedin.com/in/andres-dfw" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/Andres-Garcia-Hub" target="_blank" rel="noopener">GitHub</a></span>
+    </div>
+  </footer>
+
+  <script src="../../assets/js/main.js" defer></script>
+</body>
+</html>

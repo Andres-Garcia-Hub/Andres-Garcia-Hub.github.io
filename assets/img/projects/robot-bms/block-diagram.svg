@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 470" width="1000" height="470" font-family="Inter, Arial, sans-serif" font-size="15">
+<rect width="1000" height="470" fill="#ffffff"/>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#334155"/></marker></defs>
+<!-- battery -->
+<rect x="30" y="40" width="150" height="150" rx="10" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+<text x="105" y="72" text-anchor="middle" font-weight="700">3S LiPo pack</text>
+<text x="105" y="96" text-anchor="middle">11.1 V nom.</text>
+<text x="105" y="118" text-anchor="middle">12.6 V full</text>
+<text x="105" y="150" text-anchor="middle" font-size="13">balance lead (J2)</text>
+<text x="105" y="170" text-anchor="middle" font-size="13">pack NTC (J3)</text>
+<!-- AFE -->
+<rect x="300" y="40" width="230" height="150" rx="10" fill="#e0f2fe" stroke="#0369a1" stroke-width="2"/>
+<text x="415" y="70" text-anchor="middle" font-weight="700">U1 BQ7692003</text>
+<text x="415" y="92" text-anchor="middle" font-size="13">cell monitor + protection AFE</text>
+<text x="415" y="118" text-anchor="middle" font-size="13">3 cell voltages · coulomb counter</text>
+<text x="415" y="138" text-anchor="middle" font-size="13">TS1 pack temperature</text>
+<text x="415" y="158" text-anchor="middle" font-size="13">hardware SCD / OCD / OV / UV</text>
+<text x="415" y="178" text-anchor="middle" font-size="13">3.3 V REGOUT</text>
+<!-- MCU -->
+<rect x="650" y="40" width="230" height="150" rx="10" fill="#ede9fe" stroke="#6d28d9" stroke-width="2"/>
+<text x="765" y="70" text-anchor="middle" font-weight="700">U2 ATtiny1614</text>
+<text x="765" y="92" text-anchor="middle" font-size="13">supervisor firmware (C++)</text>
+<text x="765" y="118" text-anchor="middle" font-size="13">fault state machine · 10 Hz</text>
+<text x="765" y="138" text-anchor="middle" font-size="13">FET NTC · pack divider</text>
+<text x="765" y="158" text-anchor="middle" font-size="13">LEDs · buzzer · UART log</text>
+<text x="765" y="178" text-anchor="middle" font-size="13">PIT / MATCH jumper</text>
+<line x1="180" y1="110" x2="296" y2="110" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+<text x="238" y="100" text-anchor="middle" font-size="12">RC filters</text>
+<line x1="530" y1="95" x2="646" y2="95" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+<line x1="646" y1="125" x2="534" y2="125" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+<text x="588" y="86" text-anchor="middle" font-size="12">I²C + CRC</text>
+<text x="588" y="145" text-anchor="middle" font-size="12">ALERT</text>
+<!-- power path -->
+<text x="30" y="262" font-weight="700">Low-side power path (pack negative)</text>
+<rect x="30" y="285" width="120" height="70" rx="8" fill="#f1f5f9" stroke="#334155" stroke-width="2"/><text x="90" y="317" text-anchor="middle" font-weight="700">B−</text><text x="90" y="337" text-anchor="middle" font-size="12">pack terminal</text>
+<rect x="200" y="285" width="140" height="70" rx="8" fill="#fee2e2" stroke="#b91c1c" stroke-width="2"/><text x="270" y="315" text-anchor="middle" font-weight="700">RS1 1 mΩ</text><text x="270" y="335" text-anchor="middle" font-size="12">current shunt</text>
+<rect x="390" y="285" width="170" height="70" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="2"/><text x="475" y="315" text-anchor="middle" font-weight="700">Q1 + Q2 (DSG)</text><text x="475" y="335" text-anchor="middle" font-size="12">2 × DMTH4004 parallel</text>
+<rect x="610" y="285" width="170" height="70" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="2"/><text x="695" y="315" text-anchor="middle" font-weight="700">Q3 + Q4 (CHG)</text><text x="695" y="335" text-anchor="middle" font-size="12">2 × DMTH4004 parallel</text>
+<rect x="830" y="285" width="140" height="70" rx="8" fill="#f1f5f9" stroke="#334155" stroke-width="2"/><text x="900" y="317" text-anchor="middle" font-weight="700">P−</text><text x="900" y="337" text-anchor="middle" font-size="12">to robot / charger</text>
+<line x1="150" y1="320" x2="196" y2="320" stroke="#334155" stroke-width="3" marker-end="url(#a)"/>
+<line x1="340" y1="320" x2="386" y2="320" stroke="#334155" stroke-width="3" marker-end="url(#a)"/>
+<line x1="560" y1="320" x2="606" y2="320" stroke="#334155" stroke-width="3" marker-end="url(#a)"/>
+<line x1="780" y1="320" x2="826" y2="320" stroke="#334155" stroke-width="3" marker-end="url(#a)"/>
+<text x="585" y="378" text-anchor="middle" font-size="12">common drain</text>
+<!-- control lines -->
+<path d="M270 285 V 210 H 380 V 194" fill="none" stroke="#b91c1c" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#a)"/>
+<text x="285" y="228" font-size="12" fill="#b91c1c">SRP / SRN</text>
+<path d="M440 194 V 281" fill="none" stroke="#15803d" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#a)"/>
+<text x="448" y="240" font-size="12" fill="#15803d">DSG gate</text>
+<path d="M500 194 V 230 H 680 V 281" fill="none" stroke="#15803d" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#a)"/>
+<text x="690" y="250" font-size="12" fill="#15803d">CHG gate</text>
+<text x="30" y="420" font-size="13" fill="#475569">The AFE opens the MOSFETs on its own for short circuit and overcurrent (microseconds to about a second). The supervisor reads everything over I²C,</text>
+<text x="30" y="440" font-size="13" fill="#475569">adds the temperature-rate and cross-check faults, and decides which faults may cut power depending on PIT or MATCH mode.</text>
+</svg>
