@@ -384,7 +384,6 @@ pl = ET.SubElement(sheet, 'plain')
 T(pl, 20.32, 266.7, 'ROBOT BATTERY MANAGEMENT & PROTECTION SYSTEM  -  3S Li-ion / LiPo, low-side protection', 3.81, 97)
 T(pl, 20.32, 259.08, 'TI BQ7692003 cell monitor + protection AFE  |  back-to-back DMTH4004LK3 MOSFETs (2 parallel per direction)  |  1 mOhm shunt  |  ATtiny1614 supervisor (I2C)', 2.1, 97)
 T(pl, 20.32, 253.0, '3S wiring per BQ76920 datasheet Table 9-2: VC4 = VC3 = VC2 shorted. Cell filters 100 ohm / 1 uF. REGOUT (3.3 V, 20 mA max load) powers the supervisor.', 1.778, 97)
-T(pl, 20.32, 248.5, 'AI-assisted design for portfolio use. Not fabricated or tested.', 1.778, 97)
 for (x, y, s) in ((20.32, 182.88, 'BATTERY / BALANCE INPUT'), (20.32, 63.5, 'POWER PATH  (B- -> SHUNT -> DSG FETs -> CHG FETs -> P-)'),
                   (106.68, 182.88, 'BQ76920 MONITOR / PROTECTION AFE'), (172.72, 182.88, 'SUPERVISOR MCU + STATUS'), (241.3, 139.7, 'ALARM BUZZER')):
     T(pl, x, y, s, 2.54, 97)
@@ -435,7 +434,6 @@ T(bp_, 27.0, 1.2, 'ROBOT BMS 3S  REV A', 1.1, 21, 'bottom-center', font='vector'
 # bottom-side title
 T(bp_, 27.0, 33.0, 'ROBOT BATTERY MANAGEMENT SYSTEM', 1.6, 22, 'center', rot='MR0', font='vector', ratio=12)
 T(bp_, 27.0, 30.0, 'BQ76920 + ATtiny1614  |  3S  |  REV A', 1.2, 22, 'center', rot='MR0', font='vector', ratio=12)
-T(bp_, 27.0, 27.4, 'AI-ASSISTED DESIGN - NOT TESTED', 1.0, 22, 'center', rot='MR0', font='vector', ratio=12)
 
 bl = ET.SubElement(B, 'libraries')
 for ln in used:
