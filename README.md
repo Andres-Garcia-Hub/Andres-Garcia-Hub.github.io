@@ -14,7 +14,7 @@ The site showcases hardware projects in power electronics, PCB design, robotics 
 | Closed-Loop DC-DC Buck Converter | [`projects/buck-converter/`](projects/buck-converter/) | 12 V → 5 V, 1 A LM2596-ADJ buck converter: schematic, two-layer PCB layout and 3D board in Autodesk Fusion Electronics. |
 | Robotic Battery Management & Protection System | [`projects/robot-bms/`](projects/robot-bms/) | 3S battery monitor and protection board for the combat robot: BQ76920 AFE, ATtiny1614 C/C++ firmware, PCB, 3D board and robot fit check in Autodesk Fusion. Design files in `projects/robot-bms/files/`. |
 
-All project images are exported from the actual Autodesk Fusion models. The robot images come from an AI-assisted CAD reconstruction and the buck converter and battery management system are AI-assisted Fusion implementations; each page says so.
+All project images are exported from the actual Autodesk Fusion models. The robot images come from an AI-assisted CAD reconstruction and the buck converter is an AI-assisted Fusion Electronics implementation; both pages say so.
 
 ## Repository layout
 

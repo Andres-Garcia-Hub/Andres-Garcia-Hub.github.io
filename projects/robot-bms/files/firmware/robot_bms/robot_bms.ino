@@ -1,7 +1,7 @@
 // Robot BMS supervisor firmware - ATtiny1614 (megaTinyCore), talks to a TI BQ7692003 AFE over I2C.
 //
 // Board: Robot_BMS rev A (see ../../hardware). 3S Li-ion/LiPo, low-side back-to-back MOSFET protection.
-// Status: AI-assisted design for a portfolio project. Written for megaTinyCore but not yet compiled for
+// Status: portfolio project. Written for megaTinyCore but not yet compiled for
 //         the target or tested on hardware; the pure math in bms_math.h is unit-tested on a PC (../test).
 //
 // Pin map (ATtiny1614, SOIC-14)
