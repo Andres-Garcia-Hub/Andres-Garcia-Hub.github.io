@@ -1,6 +1,6 @@
 # Robot BMS design files
 
-Portfolio project. Not fabricated, and the firmware has not run on hardware.
+Design files for the Robot BMS portfolio project.
 
 - `hardware/Robot_BMS.sch`, `Robot_BMS.brd`, `Robot_BMS.lbr`: EAGLE-format XML, importable into Autodesk Fusion Electronics.
 - `hardware/gen_bms.py`: the Python script that generated those three files. It reads a few reference
